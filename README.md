@@ -256,7 +256,7 @@ $permissions->role;        // 'MODERATOR'
 $permissions->effective;   // everything in force
 $permissions->granted;     // added to this member specifically
 $permissions->revoked;     // taken away from this member specifically
-$permissions->can(Permission::MODERATE_CONTENT);   // true
+$permissions->can(Permission::POSTS_MODERATE);   // true
 
 $gurb->members->remove('mem_1');   // leaves the community, keeps the account
 ```
@@ -266,8 +266,8 @@ Grants and revokes go in **one call**, never two:
 ```php
 $gurb->members->updatePermissions(
     'mem_1',
-    grant:  [Permission::EDIT_ANY_POST],
-    revoke: [Permission::DELETE_ANY_POST],
+    grant:  [Permission::DASHBOARD_VIEW],
+    revoke: [Permission::FINANCE_VIEW],
 );
 ```
 
@@ -276,12 +276,37 @@ asked for — the grant applied and the revoke not — and if the second call fa
 process is killed mid-deploy, they stay there. Sending the same permission in both lists throws
 locally, because there is no correct guess at what was meant.
 
-`CommunityRole` is an enum of `Admin`, `Moderator`, `Member`. **There is no `SuperAdmin` case** —
-see [what you cannot do](#the-admincommunity-split).
+`CommunityRole` is an enum of `Admin`, `DeputyAdmin`, `Moderator`, `Member`. **There is no `SuperAdmin`
+case** — see [what you cannot do](#the-admincommunity-split).
+
+A deputy admin (1.12.0) has the admin's permissions and ranks below an admin. Taking the role away needs a
+confirmation, so a sync that does not know about deputies cannot dismiss one by accident:
+
+```php
+$gurb->members->setRole('mem_3', CommunityRole::DeputyAdmin);
+$gurb->members->setRole('mem_3', CommunityRole::Member, expectedRole: CommunityRole::DeputyAdmin);
+// without expectedRole → 409 ROLE_CHANGE_CONFIRM_REQUIRED
+```
+
+An admin READS as `COMMUNITY_ADMIN` (`$member->role`, `$permissions->role`) and is SET with
+`CommunityRole::Admin`; `$permissions->role()` gives you the enum.
 
 `Permission` is a class of **string constants**, deliberately not an enum. The platform's catalogue
 grows, and using a permission added last week must not require upgrading this package first — so any
 string is accepted and `Permission::KNOWN_PERMISSIONS` is reference material, not a gate.
+
+A permission is an id shaped `module:verb`, and `Permission::POSTS_CREATE` is `posts:create`. The server
+refuses a grant when:
+
+- the id is not in the platform's catalogue → 400 `VALIDATION_ERROR`. Strings from before 1.12.0, such as
+  `'CREATE_POST'`, are in this group: the [changelog](CHANGELOG.md) says what replaces each one.
+- the member's role can never hold it → 400 `VALIDATION_ERROR`. `Permissions::assignableTo('MEMBER')` and
+  `Permissions::assignableTo('MODERATOR')` list what can be granted.
+- the owner of the API key does not hold that exact id → 403. An admin holds `posts:manage` and not
+  `posts:create`, so today an admin's key cannot grant `posts:create`. Revoking has no such limit.
+
+An admin's `effective` therefore lists `posts:manage` alone, and `can()` compares exact ids. To ask "may this
+person post?", use `Permissions::impliedBy($permissions->effective, Permission::POSTS_CREATE)`.
 
 ## Sync many members at once
 
@@ -324,6 +349,20 @@ foreach (array_chunk($rows, MembersResource::BULK_MEMBER_LIMIT) as $chunk) {
     $gurb->members->bulkUpsert($chunk);
 }
 ```
+
+## Group categories (1.12.0)
+
+A group is in one category or in none. The admin makes and orders the categories in Gurb; an
+integration reads them and moves groups.
+
+```php
+$categories = $gurb->groups->categories();             // in the admin's order, empty ones included
+$gurb->groups->update('g1', ['categoryId' => $categories[0]->id]);
+$gurb->groups->update('g1', ['categoryId' => null]);   // out of its category
+```
+
+- `groups->list()` returns `$group->categoryId` on every group; `null` means no category.
+- A category that is not this community's answers 400 `GROUP_CATEGORY_NOT_FOUND`.
 
 ## Partner profile fields (1.11.0)
 
@@ -765,6 +804,18 @@ Event registration (1.10.0) adds these — none is helped by retrying:
 | `EVENT_FULL` | approving it would exceed the event's capacity |
 | `EVENT_NOT_BOOKABLE` | the event is a draft, cancelled or over |
 | `APPROVAL_REQUIRES_FREE_EVENT` | `approvalGuests` / `approvalMembers` => true on a paid event |
+
+Roles, groups and moved content (1.12.0) add these:
+
+| `code()` | Meaning |
+|---|---|
+| `ROLE_CHANGE_CONFIRM_REQUIRED` | the member is a deputy admin: send `expectedRole` to confirm |
+| `MEMBER_ROLE_CHANGED_MEANWHILE` | somebody else changed the role during the call — read the member again, then retry |
+| `OWNER_PROTECTED` | only the community's founder can change the founder's role |
+| `LAST_ADMIN` | the community's only admin cannot be demoted |
+| `POST_IN_REVIEW` | the post waits for review: no comments or likes yet, and only its author may delete it |
+| `MOVED_CONTENT_NOT_EDITABLE` | moved from another platform, and the key's owner may not create such content today |
+| `GROUP_CATEGORY_NOT_FOUND` | the `categoryId` is not a category of this community |
 
 ## Bring your own HTTP client
 

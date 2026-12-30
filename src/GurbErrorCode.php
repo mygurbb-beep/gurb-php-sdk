@@ -24,6 +24,8 @@ final class GurbErrorCode
     public const NOT_FOUND = 'NOT_FOUND';
     public const RATE_LIMITED = 'RATE_LIMITED';
     public const VALIDATION_ERROR = 'VALIDATION_ERROR';
+    /** The categoryId sent for a group is not a category of this community (1.12.0). */
+    public const GROUP_CATEGORY_NOT_FOUND = 'GROUP_CATEGORY_NOT_FOUND';
 
     // Partner Sign-In (1.8.0) — refusals in a community that admits members only through its host site.
     /** The community admits members only through its host site, and this key is not the host's. */
@@ -77,6 +79,20 @@ final class GurbErrorCode
     /** A registration setting that is not true/false (e.g. 'approvalGuests' => 'yes'). */
     public const EVENT_REGISTRATION_SETTING_INVALID = 'EVENT_REGISTRATION_SETTING_INVALID';
 
+    // Roles, review and moved content (1.12.0).
+    /** The member is a deputy admin: send `expectedRole: CommunityRole::DeputyAdmin` to confirm the change. */
+    public const ROLE_CHANGE_CONFIRM_REQUIRED = 'ROLE_CHANGE_CONFIRM_REQUIRED';
+    /** Somebody else changed this member's role during the call — read the member again, then retry. */
+    public const MEMBER_ROLE_CHANGED_MEANWHILE = 'MEMBER_ROLE_CHANGED_MEANWHILE';
+    /** Only the community's founder can change the founder's role. */
+    public const OWNER_PROTECTED = 'OWNER_PROTECTED';
+    /** The community's only admin cannot be demoted — promote another member first. */
+    public const LAST_ADMIN = 'LAST_ADMIN';
+    /** The post is in review: no comments or likes yet, and only its author may delete it. */
+    public const POST_IN_REVIEW = 'POST_IN_REVIEW';
+    /** Moved from another platform, and the key's owner may not create such content today. */
+    public const MOVED_CONTENT_NOT_EDITABLE = 'MOVED_CONTENT_NOT_EDITABLE';
+
     public const NETWORK_ERROR = 'NETWORK_ERROR';
     public const UNKNOWN = 'UNKNOWN';
 
@@ -97,6 +113,7 @@ final class GurbErrorCode
         self::NOT_FOUND,
         self::RATE_LIMITED,
         self::VALIDATION_ERROR,
+        self::GROUP_CATEGORY_NOT_FOUND,
         self::JOIN_THROUGH_HOST_ONLY,
         self::HOST_MEMBER_BLOCKED,
         self::MEMBER_NOT_ACTIVE,
@@ -120,6 +137,12 @@ final class GurbErrorCode
         self::EVENT_NOT_BOOKABLE,
         self::APPROVAL_REQUIRES_FREE_EVENT,
         self::EVENT_REGISTRATION_SETTING_INVALID,
+        self::ROLE_CHANGE_CONFIRM_REQUIRED,
+        self::MEMBER_ROLE_CHANGED_MEANWHILE,
+        self::OWNER_PROTECTED,
+        self::LAST_ADMIN,
+        self::POST_IN_REVIEW,
+        self::MOVED_CONTENT_NOT_EDITABLE,
     ];
 
     private function __construct()

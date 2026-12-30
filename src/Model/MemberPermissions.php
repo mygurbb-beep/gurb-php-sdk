@@ -15,7 +15,7 @@ use Gurb\Internal\Decode;
  *
  *   effective = (what the role grants) + granted - revoked
  *
- * So removing CREATE_POST from someone whose ROLE grants it means adding it to
+ * So removing `posts:create` from someone whose ROLE grants it means adding it to
  * `revoked`, not removing it from `granted` — it was never in `granted`. That
  * distinction is the reason this object does not just return a flat list.
  */
@@ -30,7 +30,8 @@ final class MemberPermissions
         public readonly string $memberId,
         public readonly string $userId,
         /**
-         * 'ADMIN' | 'MODERATOR' | 'MEMBER'.
+         * 'COMMUNITY_ADMIN' | 'DEPUTY_ADMIN' | 'MODERATOR' | 'MEMBER', or
+         * 'SUPER_ADMIN' for platform staff.
          *
          * A string on the way in even though `setRole()` takes the enum on the
          * way out. Strict where you write, tolerant where you read: an unknown
@@ -44,16 +45,25 @@ final class MemberPermissions
     ) {
     }
 
-    /** Ask about one permission without caring where it came from. */
+    /**
+     * Ask about one permission without caring where it came from.
+     *
+     * Exact ids only: an admin holds `posts:manage`, so this is false for
+     * `posts:create` although they may post. `Permissions::impliedBy($this->effective, …)`
+     * counts that.
+     */
     public function can(string $permission): bool
     {
         return \in_array($permission, $this->effective, true);
     }
 
-    /** The enum form, or null for a role this SDK version predates. */
+    /**
+     * The enum form, or null for a role this SDK cannot set (SUPER_ADMIN) or
+     * predates. An admin reads as COMMUNITY_ADMIN, which is `Admin` here.
+     */
     public function role(): ?CommunityRole
     {
-        return CommunityRole::tryFrom($this->role);
+        return $this->role === 'COMMUNITY_ADMIN' ? CommunityRole::Admin : CommunityRole::tryFrom($this->role);
     }
 
     /** @param array<string, mixed> $data */

@@ -81,14 +81,31 @@ final class MembersResource
      * against the LIVE membership of whoever minted the key, which is what makes
      * a key stop being able to do this the moment its owner is demoted.
      *
-     * @throws GurbApiException
+     * Moving a DEPUTY_ADMIN to another role needs
+     * `expectedRole: CommunityRole::DeputyAdmin` (1.12.0). Without it the answer
+     * is 409 ROLE_CHANGE_CONFIRM_REQUIRED, so a sync that does not know about
+     * deputies cannot dismiss one by accident.
+     *
+     * @param CommunityRole|null $expectedRole Only `DeputyAdmin` means anything
+     *                                         to the server. Null sends no field.
+     *
+     * @throws GurbApiException Also OWNER_PROTECTED (403) for the founder's role
+     *                          by anyone else, LAST_ADMIN (409) for the only
+     *                          admin, and MEMBER_ROLE_CHANGED_MEANWHILE (409)
+     *                          when somebody else changed the role during the
+     *                          call: read the member again, then retry.
      */
-    public function setRole(string $memberId, CommunityRole $role): Member
+    public function setRole(string $memberId, CommunityRole $role, ?CommunityRole $expectedRole = null): Member
     {
+        $body = ['role' => $role->value];
+        if ($expectedRole !== null) {
+            $body['expectedRole'] = $expectedRole->value;
+        }
+
         return Member::fromArray($this->requester->request(
             'PATCH',
             'sdk/members/' . \rawurlencode($memberId) . '/role',
-            body: ['role' => $role->value],
+            body: $body,
         ));
     }
 
@@ -116,16 +133,17 @@ final class MembersResource
      * killed by a deploy, they stay there. Two HTTP calls cannot be made atomic
      * from outside the server. One can.
      *
-     * Concretely: promoting someone to "editor" by granting EDIT_ANY_POST and
-     * revoking DELETE_ANY_POST must not leave a window where they can do both.
+     * Concretely: giving a moderator the dashboard back (`dashboard:view`) and
+     * taking the wallet away (`finance:view`) must not leave a window where they
+     * see both.
      *
      * SENDING THE SAME PERMISSION IN BOTH LISTS IS REJECTED, not resolved. There
      * is no correct guess at what was meant — grant-then-revoke and
      * revoke-then-grant are opposite outcomes and array order is not intent — so
      * asking the server would only move the guess somewhere else.
      *
-     * @param list<string> $grant   Permission names. `Permission::` has constants
-     *                              for the common ones; any string is accepted,
+     * @param list<string> $grant   Permission ids. `Permission::` has a constant for
+     *                              each one in this release; any string is accepted,
      *                              because the platform's catalogue grows.
      * @param list<string> $revoke
      *
@@ -157,7 +175,7 @@ final class MembersResource
                 // array_values keeps these JSON arrays. A PHP array with gaps in
                 // its keys — the usual result of array_filter() upstream —
                 // encodes as a JSON *object*, and the server would reject
-                // `{"0":"CREATE_POST"}` where it expected a list.
+                // `{"0":"posts:create"}` where it expected a list.
                 'grant' => \array_values($grant),
                 'revoke' => \array_values($revoke),
             ],

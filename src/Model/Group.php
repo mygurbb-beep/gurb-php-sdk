@@ -50,6 +50,8 @@ final class Group
         public readonly ?int $memberLimit = null,
         /** Whether the group has a chat. Write responses only; null on a list row. */
         public readonly ?bool $canChat = null,
+        /** The one category the group is in, or null (1.12.0). Names: `groups->categories()`. */
+        public readonly ?string $categoryId = null,
     ) {
     }
 
@@ -71,6 +73,7 @@ final class Group
             iconUrl: Decode::nullableStr($data, 'iconUrl'),
             memberLimit: \is_numeric($data['memberLimit'] ?? null) ? (int) $data['memberLimit'] : null,
             canChat: Decode::nullableBool($data, 'canChat'),
+            categoryId: Decode::nullableStr($data, 'categoryId'),
         );
     }
 }

@@ -7,6 +7,7 @@ namespace Gurb\Resource;
 use Gurb\GurbApiException;
 use Gurb\Internal\Requester;
 use Gurb\Model\Group;
+use Gurb\Model\GroupCategory;
 use Gurb\Model\Paginated;
 
 final class GroupsResource
@@ -32,6 +33,24 @@ final class GroupsResource
         return Paginated::fromArray(
             $this->requester->request('GET', 'sdk/groups', ['page' => $page, 'limit' => $limit]),
             Group::fromArray(...),
+        );
+    }
+
+    /**
+     * The community's group categories, in the admin's order (1.12.0).
+     *
+     * Not paginated. Empty ones are included, so you can put a group in them:
+     * pass the id as `categoryId` to `create()` or `update()`.
+     *
+     * @return list<GroupCategory>
+     *
+     * @throws GurbApiException
+     */
+    public function categories(): array
+    {
+        return \array_map(
+            GroupCategory::fromArray(...),
+            \array_values(\array_filter($this->requester->request('GET', 'sdk/groups/categories'), \is_array(...))),
         );
     }
 
@@ -65,7 +84,7 @@ final class GroupsResource
      * @param array<string, mixed> $options `nameArabic`, `descriptionArabic`,
      *                                      `memberLimit` (-1 = unlimited),
      *                                      `canChat`, `email`, `website`,
-     *                                      `coverUrl`.
+     *                                      `coverUrl`, `categoryId`.
      *
      * @throws GurbApiException VALIDATION_ERROR (status 0) with NO request made
      *                          when name, description or iconUrl is blank.
@@ -121,7 +140,8 @@ final class GroupsResource
      *                                     `nameArabic`, `description`,
      *                                     `descriptionArabic`, `isPrivate`,
      *                                     `memberLimit`, `canChat`, `email`,
-     *                                     `website`, `iconUrl`, `coverUrl`.
+     *                                     `website`, `iconUrl`, `coverUrl`,
+     *                                     `categoryId` (null = no category).
      *                                     An empty array is a 400, not a no-op.
      *
      * @throws GurbApiException

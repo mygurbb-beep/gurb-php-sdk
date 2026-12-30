@@ -37,6 +37,8 @@ final class CommentAuthor
          * they are still here. Only a full account deletion anonymises content.
          */
         public readonly bool $isFormerMember,
+        /** The community itself wrote it (a moved comment); both ids are then null (1.12.0). */
+        public readonly bool $isCommunity = false,
     ) {
     }
 
@@ -49,6 +51,7 @@ final class CommentAuthor
             displayName: Decode::str($data, 'displayName'),
             avatarUrl: Decode::nullableStr($data, 'avatarUrl'),
             isFormerMember: Decode::bool($data, 'isFormerMember'),
+            isCommunity: Decode::bool($data, 'isCommunity'),
         );
     }
 }

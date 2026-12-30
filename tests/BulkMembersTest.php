@@ -117,8 +117,8 @@ final class BulkMembersTest extends TestCase
             ]),
             'conflicting permissions' => static fn () => $client->members->updatePermissions(
                 'mem_1',
-                grant: ['CREATE_POST'],
-                revoke: ['CREATE_POST'],
+                grant: ['posts:create'],
+                revoke: ['posts:create'],
             ),
             'empty change set' => static fn () => $client->members->updatePermissions('mem_1'),
         ];

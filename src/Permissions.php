@@ -25,6 +25,9 @@ namespace Gurb;
  */
 final class Permissions
 {
+    /** The verbs a module's `manage` covers. Any other verb is a right of its own. */
+    private const COVERED_BY_MANAGE = ['create', 'moderate', 'edit'];
+
     /** @var array<string, mixed>|null */
     private static ?array $data = null;
 
@@ -117,17 +120,21 @@ final class Permissions
     }
 
     /**
-     * `module:manage` SUBSUMES `module:create` and `module:moderate`.
+     * `module:manage` SUBSUMES `module:create`, `module:moderate` and `module:edit`.
      *
      * THIS IS THE ONE RULE THAT MAKES RAW COUNTS LIE. Every guard in Gurb
      * accepts `manage | create | moderate` for a module, so a COMMUNITY_ADMIN
      * holding `posts:manage` may create posts without holding `posts:create`.
      *
      * Counted naively a MODERATOR looks MORE powerful than a COMMUNITY_ADMIN —
-     * 33 stored permissions against 29 — because the moderator is granted the
+     * 47 stored permissions against 45 — because the moderator is granted the
      * granular pair where the admin is granted the one that covers both. Any
      * screen that compares roles by list length states the opposite of the
      * truth.
+     *
+     * NOT EVERY VERB IS COVERED. `membership_packages:grant_free` gives a paid
+     * package away and is admin-only; a moderator holds
+     * `membership_packages:manage` and the server still refuses the gift (1.12.0).
      *
      * @param list<string> $held
      */
@@ -138,7 +145,7 @@ final class Permissions
         }
 
         $parts = \explode(':', $wanted, 2);
-        if (\count($parts) !== 2 || $parts[1] === 'manage') {
+        if (\count($parts) !== 2 || !\in_array($parts[1], self::COVERED_BY_MANAGE, true)) {
             return false;
         }
 

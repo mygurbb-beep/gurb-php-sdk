@@ -1,6 +1,6 @@
 {
  "source": "rootnex_backend@main src/permissions/constants/{permissions,roles}.ts",
- "total": 48,
+ "total": 64,
  "categories": [
   {
    "id": "users",
@@ -23,6 +23,28 @@
      "description": "Suspend, delete, or freeze user accounts",
      "descriptionArabic": "تعليق أو حذف أو تجميد حسابات المستخدمين",
      "type": "moderate",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    },
+    {
+     "id": "membership_cards:manage",
+     "name": "Manage Membership Cards",
+     "nameArabic": "إدارة بطاقات العضوية",
+     "description": "Issue and revoke individual membership cards and manage their designs",
+     "descriptionArabic": "إصدار بطاقات العضوية وإلغاء البطاقات الفردية وإدارة تصاميمها",
+     "type": "manage",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    },
+    {
+     "id": "members:import",
+     "name": "Import Members",
+     "nameArabic": "نقل الأعضاء إلى قُرب",
+     "description": "Add members from a file or by hand, send their invitations and undo an import",
+     "descriptionArabic": "إضافة الأعضاء من ملف أو يدويًا، وإرسال دعواتهم، والتراجع عن الإضافة",
+     "type": "manage",
      "assignableTo": [
       "MODERATOR"
      ]
@@ -260,6 +282,24 @@
    ]
   },
   {
+   "id": "chat_groups",
+   "name": "Chat Groups",
+   "nameArabic": "مجموعات المحادثات",
+   "permissions": [
+    {
+     "id": "chat_groups:create",
+     "name": "Create Chat Groups",
+     "nameArabic": "إنشاء مجموعات محادثة",
+     "description": "Create new group chats in Messages",
+     "descriptionArabic": "إنشاء مجموعات محادثة جديدة في قسم المحادثات",
+     "type": "create",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    }
+   ]
+  },
+  {
    "id": "projects",
    "name": "Projects",
    "nameArabic": "المشاريع",
@@ -417,6 +457,48 @@
      "assignableTo": [
       "MODERATOR"
      ]
+    },
+    {
+     "id": "landing_page:manage",
+     "name": "Manage Landing & Sign-in Pages",
+     "nameArabic": "إدارة صفحة الهبوط وصفحة الدخول",
+     "description": "Set the sign-in page image (every plan) and compose the public landing page: sections, copy, font, colours, radius (Custom Landing Page plans)",
+     "descriptionArabic": "تغيير صورة صفحة الدخول (كل الباقات) وتخصيص صفحة الهبوط العامة: الأقسام والنصوص والخط والألوان والاستدارة (باقات صفحة الهبوط المخصصة)",
+     "type": "customize",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    },
+    {
+     "id": "join_form:manage",
+     "name": "Manage Join Form",
+     "nameArabic": "إدارة نموذج الانضمام",
+     "description": "Edit the join description, the questions and documents applicants answer, and the join settings",
+     "descriptionArabic": "تعديل وصف الانضمام والأسئلة والمستندات المطلوبة من المتقدمين وإعدادات الانضمام",
+     "type": "customize",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    },
+    {
+     "id": "membership_packages:manage",
+     "name": "Manage Join Packages",
+     "nameArabic": "إدارة باقات الانضمام",
+     "description": "Create, price, order, stop and archive the packages people join with, and see who holds each one",
+     "descriptionArabic": "إنشاء باقات الانضمام وتسعيرها وترتيبها وإيقافها وأرشفتها، وعرض المشتركين في كل باقة",
+     "type": "manage",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    },
+    {
+     "id": "membership_packages:grant_free",
+     "name": "Give Packages for Free",
+     "nameArabic": "منح الباقات مجانًا",
+     "description": "Give a person a paid package for free, with a reason that is kept in the change log",
+     "descriptionArabic": "منح شخص باقة مدفوعة مجانًا مع ذكر السبب، ويُحفظ ذلك في سجل التغييرات",
+     "type": "manage",
+     "assignableTo": []
     }
    ]
   },
@@ -643,6 +725,35 @@
    ]
   },
   {
+   "id": "certificates",
+   "name": "Certificates",
+   "nameArabic": "الشهادات",
+   "permissions": [
+    {
+     "id": "certificates:manage",
+     "name": "Manage Certificates",
+     "nameArabic": "إدارة الشهادات",
+     "description": "Design and publish certificates, link them to events and tasks, issue, revoke and restore them",
+     "descriptionArabic": "تصميم الشهادات ونشرها وربطها بالفعاليات والمهام، وإصدارها وإلغاؤها واستعادتها",
+     "type": "manage",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    },
+    {
+     "id": "certificates:moderate",
+     "name": "Moderate Certificates",
+     "nameArabic": "الإشراف على الشهادات",
+     "description": "Hide and unhide certificates without being able to create, edit or issue them",
+     "descriptionArabic": "إخفاء وإظهار الشهادات دون صلاحية إنشائها أو تعديلها أو إصدارها",
+     "type": "moderate",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    }
+   ]
+  },
+  {
    "id": "webhooks",
    "name": "Webhooks",
    "nameArabic": "الويب هوك",
@@ -689,17 +800,119 @@
      "assignableTo": []
     }
    ]
+  },
+  {
+   "id": "okta_connect",
+   "name": "WhatsApp Gurb",
+   "nameArabic": "واتساب قُرب",
+   "permissions": [
+    {
+     "id": "okta_connect:access",
+     "name": "Access Okta Connect",
+     "nameArabic": "الدخول إلى واتساب قُرب",
+     "description": "Open this community's Okta Connect workspace and sign in to it",
+     "descriptionArabic": "فتح مساحة عمل واتساب قُرب لهذا المجتمع وتسجيل الدخول إليها",
+     "type": "manage",
+     "assignableTo": []
+    }
+   ]
+  },
+  {
+   "id": "community_dashboard",
+   "name": "Community Dashboard",
+   "nameArabic": "لوحة تحكم المجتمع",
+   "permissions": [
+    {
+     "id": "dashboard:view",
+     "name": "View Community Dashboard",
+     "nameArabic": "عرض لوحة تحكم المجتمع",
+     "description": "Read the community-wide dashboard: counts, pending decisions, activity, and subscription state",
+     "descriptionArabic": "الاطلاع على لوحة تحكم المجتمع: الأرقام والقرارات المعلّقة والنشاط وحالة الاشتراك",
+     "type": "moderate",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "billing",
+   "name": "Billing",
+   "nameArabic": "الفوترة",
+   "permissions": [
+    {
+     "id": "billing:manage",
+     "name": "Manage Billing",
+     "nameArabic": "إدارة الفوترة",
+     "description": "Pay for the community's plan by card and view its payment history",
+     "descriptionArabic": "دفع اشتراك المجتمع بالبطاقة وعرض سجل المدفوعات",
+     "type": "manage",
+     "assignableTo": []
+    }
+   ]
+  },
+  {
+   "id": "finance",
+   "name": "Finance",
+   "nameArabic": "الإدارة المالية",
+   "permissions": [
+    {
+     "id": "finance:view",
+     "name": "View Finance",
+     "nameArabic": "عرض الإدارة المالية",
+     "description": "View the community wallet, its transactions and event revenue — including who paid for each event and how much",
+     "descriptionArabic": "عرض محفظة المجتمع وعملياتها وإيرادات الفعاليات، بما فيها أسماء من دفع لكل فعالية والمبالغ",
+     "type": "moderate",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    },
+    {
+     "id": "finance:settings",
+     "name": "Payment Settings",
+     "nameArabic": "إعدادات المدفوعات",
+     "description": "Turn payments on or off for the community",
+     "descriptionArabic": "تفعيل المدفوعات في المجتمع أو إيقافها",
+     "type": "manage",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    },
+    {
+     "id": "finance:paid_events",
+     "name": "Paid Events",
+     "nameArabic": "الفعاليات المدفوعة",
+     "description": "Create paid events, set ticket prices, cancel paid events, and cancel single tickets with a refund",
+     "descriptionArabic": "إنشاء فعاليات مدفوعة وتحديد أسعار التذاكر وإلغاء الفعاليات المدفوعة، وإلغاء تذكرة مع استرداد مبلغها",
+     "type": "manage",
+     "assignableTo": [
+      "MODERATOR"
+     ]
+    },
+    {
+     "id": "finance:payout",
+     "name": "Bank Account & Withdrawals",
+     "nameArabic": "الحساب البنكي والسحب",
+     "description": "Manage the community's bank account and request withdrawals",
+     "descriptionArabic": "إدارة الحساب البنكي للمجتمع وطلب سحب الرصيد",
+     "type": "manage",
+     "assignableTo": []
+    }
+   ]
   }
  ],
  "roleDefaults": {
   "COMMUNITY_ADMIN": [
    "users:manage",
+   "membership_cards:manage",
+   "members:import",
    "posts:manage",
    "group_posts:manage",
    "calendar:manage",
    "albums:manage",
    "blogs:manage",
    "groups:manage",
+   "chat_groups:create",
    "projects:manage",
    "projects2:manage",
    "notifications:manage",
@@ -719,9 +932,69 @@
    "activity_heatmap:view",
    "awards:manage",
    "awards:moderate",
+   "certificates:manage",
+   "certificates:moderate",
    "webhooks:manage",
    "app_store:manage",
-   "api_keys:manage"
+   "api_keys:manage",
+   "okta_connect:access",
+   "dashboard:view",
+   "landing_page:manage",
+   "join_form:manage",
+   "membership_packages:manage",
+   "membership_packages:grant_free",
+   "billing:manage",
+   "finance:view",
+   "finance:settings",
+   "finance:paid_events",
+   "finance:payout"
+  ],
+  "DEPUTY_ADMIN": [
+   "users:manage",
+   "membership_cards:manage",
+   "members:import",
+   "posts:manage",
+   "group_posts:manage",
+   "calendar:manage",
+   "albums:manage",
+   "blogs:manage",
+   "groups:manage",
+   "chat_groups:create",
+   "projects:manage",
+   "projects2:manage",
+   "notifications:manage",
+   "ads:manage",
+   "settings:manage",
+   "homepage:customize",
+   "consultants:manage",
+   "tasks:manage",
+   "discovery:manage",
+   "custom_domain:manage",
+   "custom_email:manage",
+   "support_chat:respond",
+   "templates:use",
+   "tree:manage",
+   "help_center:access",
+   "ai_assistant:use",
+   "activity_heatmap:view",
+   "awards:manage",
+   "awards:moderate",
+   "certificates:manage",
+   "certificates:moderate",
+   "webhooks:manage",
+   "app_store:manage",
+   "api_keys:manage",
+   "okta_connect:access",
+   "dashboard:view",
+   "landing_page:manage",
+   "join_form:manage",
+   "membership_packages:manage",
+   "membership_packages:grant_free",
+   "billing:manage",
+   "finance:view",
+   "finance:settings",
+   "finance:paid_events",
+   "finance:payout"
   ],
   "MODERATOR": [
    "posts:create",
@@ -730,8 +1003,11 @@
    "albums:create",
    "blogs:create",
    "groups:create",
+   "chat_groups:create",
    "projects:create",
    "users:moderate",
+   "membership_cards:manage",
+   "members:import",
    "posts:moderate",
    "group_posts:moderate",
    "calendar:moderate",
@@ -739,9 +1015,12 @@
    "blogs:moderate",
    "groups:moderate",
    "projects:moderate",
+   "projects:edit",
+   "projects2:create",
    "projects2:moderate",
-   "consultants:manage",
+   "projects2:edit",
    "notifications:manage",
+   "consultants:manage",
    "homepage:customize",
    "settings:manage",
    "tasks:manage",
@@ -752,11 +1031,19 @@
    "templates:use",
    "tree:manage",
    "help_center:access",
-   "projects:edit",
-   "projects2:create",
-   "projects2:edit",
+   "ai_assistant:use",
    "activity_heatmap:view",
-   "awards:manage"
+   "awards:manage",
+   "awards:moderate",
+   "certificates:manage",
+   "certificates:moderate",
+   "dashboard:view",
+   "landing_page:manage",
+   "join_form:manage",
+   "membership_packages:manage",
+   "finance:view",
+   "finance:settings",
+   "finance:paid_events"
   ],
   "MEMBER": []
  }

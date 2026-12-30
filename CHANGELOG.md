@@ -25,6 +25,75 @@ code points rather than UTF-16 units.
 > The tags want re-cutting as `0.1.0`, `0.2.0` and `0.3.0` against the commits they actually
 > describe, before anything is published.
 
+## 1.12.0
+
+Matches `@gurb/server` 1.12.0 on the wire (same paths, bodies, local guards and error codes).
+
+### Added — group categories (feat/group-categories)
+
+- `groups->categories()` — the community's group categories in the admin's order, empty ones included.
+- `Group::$categoryId` — `null` means no category.
+- `categoryId` in the arrays of `groups->create()` and `groups->update()`; `null` on update takes the group out.
+- `GurbErrorCode::GROUP_CATEGORY_NOT_FOUND` (400): the id is not a category of this community.
+- Model: `Gurb\Model\GroupCategory`.
+
+### Added — deputy community admin
+
+- `CommunityRole::DeputyAdmin`; `members->setRole()` and `BulkMemberInput` accept it.
+- `members->setRole($id, $role, expectedRole: CommunityRole::DeputyAdmin)` — required to move a deputy to another role.
+- Error codes `ROLE_CHANGE_CONFIRM_REQUIRED`, `MEMBER_ROLE_CHANGED_MEANWHILE`, `LAST_ADMIN` (409) and
+  `OWNER_PROTECTED` (403).
+
+### Added — posts in review and moved content
+
+- Error codes `POST_IN_REVIEW` (409: commenting on or liking a post that waits for review, or deleting
+  somebody else's) and `MOVED_CONTENT_NOT_EDITABLE` (403).
+- `Tweet::$dateOnly`, `Comment::$dateOnly` and `CommentAuthor::$isCommunity`: `true` only on content moved from
+  another platform, `false` everywhere else.
+
+### Changed
+
+- The permission catalogue is regenerated from the platform: 64 permissions (was 48), with the
+  `DEPUTY_ADMIN` defaults.
+- `MemberPermissions::role()` returns `CommunityRole::Admin` for an admin. The server has always sent
+  `COMMUNITY_ADMIN`, so it used to return `null`.
+- `Permissions::impliedBy()` / `effectiveFor()`: `manage` covers `create`, `moderate` and `edit`, no longer every
+  verb. Otherwise a moderator would appear to hold the admin-only `membership_packages:grant_free`.
+- `OWNER_PROTECTED` and `MOVED_CONTENT_NOT_EDITABLE` used to arrive as `FORBIDDEN_SURFACE`, and the four 409
+  codes as `UNKNOWN`.
+
+### Fixed — permission names
+
+`Permission::` and the examples used names the server does not know: `updatePermissions()` with one of them
+answered 400, and `can()` was always false. There is now one constant per id of the catalogue (64), named after
+it: `Permission::POSTS_CREATE` is `posts:create`.
+
+- Five old constants had one exact id. They stay, marked `@deprecated`, and now carry that id, so a grant that
+  used to fail can now succeed: `CREATE_POST`, `CREATE_EVENT`, `CREATE_BLOG`, `CREATE_ALBUM`, `MANAGE_API_KEYS`.
+- **The other nineteen are removed.** Code that uses one stops with `Undefined constant` when that line runs.
+  They are not pointed at a wider permission on purpose.
+- An old name written as a string (`'CREATE_POST'`) still gets the 400.
+
+| Old name | Now |
+|---|---|
+| `CREATE_POST` | `posts:create` |
+| `CREATE_EVENT` | `calendar:create` (also manages the event categories) |
+| `CREATE_BLOG` | `blogs:create` (also manages the blog categories) |
+| `CREATE_ALBUM` | `albums:create` |
+| `MANAGE_API_KEYS` | `api_keys:manage` (admins only, cannot be granted) |
+| `EDIT_ANY_POST`, `DELETE_ANY_POST` | no exact id. `posts:moderate` edits, deletes **and** hides |
+| `EDIT_ANY_EVENT`, `DELETE_ANY_EVENT` | no exact id. `calendar:moderate` edits, deletes **and** hides |
+| `EDIT_ANY_BLOG`, `DELETE_ANY_BLOG` | no exact id. `blogs:moderate` edits, deletes, hides **and** manages the sections |
+| `EDIT_ANY_ALBUM`, `DELETE_ANY_ALBUM` | no exact id. `albums:moderate` edits, deletes **and** hides |
+| `MODERATE_CONTENT` | no exact id. One per section: `posts:moderate`, `group_posts:moderate`, `calendar:moderate`, … |
+| `REMOVE_MEMBERS`, `RESTRICT_MEMBERS`, `APPROVE_JOIN_REQUESTS`, `INVITE_MEMBERS`, `VIEW_REPORTS` | no exact id. All of them are part of `users:moderate`, which gives them together |
+| `ASSIGN_ROLES`, `MANAGE_PERMISSIONS` | no exact id. Part of `users:manage` (admins only, cannot be granted) |
+| `EDIT_COMMUNITY_SETTINGS` | no exact id. `settings:manage` is wider |
+| `VIEW_ANALYTICS` | no exact id. `dashboard:view` also shows pending decisions and the subscription state |
+| `UPLOAD_MEDIA` | nothing replaces it |
+
+Everything here is live on Gurb production since 2026-12-30.
+
 ## 1.11.0
 
 Matches `@gurb/server` 1.11.0 on the wire (same paths, bodies, local guards and error codes).

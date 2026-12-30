@@ -22,10 +22,16 @@ namespace Gurb;
  * The platform still caps every change at your key's own authority — a key
  * minted by a MODERATOR cannot produce an ADMIN. That check lives on the server,
  * because a client-side check is a suggestion, not a control.
+ *
+ * `DeputyAdmin` («نائب مدير المجتمع», 1.12.0) has the admin's permissions but
+ * ranks below an admin.
+ *
+ * An admin READS as `COMMUNITY_ADMIN` (`Member::$role`) and is SET with `Admin`.
  */
 enum CommunityRole: string
 {
     case Admin = 'ADMIN';
+    case DeputyAdmin = 'DEPUTY_ADMIN';
     case Moderator = 'MODERATOR';
     case Member = 'MEMBER';
 }

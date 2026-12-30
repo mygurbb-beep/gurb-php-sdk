@@ -19,6 +19,8 @@ final class Tweet
         public readonly string $createdAt,
         /** Non-null means the post was edited (within 30 minutes of posting). */
         public readonly ?string $editedAt,
+        /** Moved from another platform with a day and no time: show the date only (1.12.0). */
+        public readonly bool $dateOnly = false,
     ) {
     }
 
@@ -34,6 +36,7 @@ final class Tweet
             commentCount: Decode::int($data, 'commentCount'),
             createdAt: Decode::str($data, 'createdAt'),
             editedAt: Decode::nullableStr($data, 'editedAt'),
+            dateOnly: Decode::bool($data, 'dateOnly'),
         );
     }
 }

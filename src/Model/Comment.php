@@ -35,6 +35,8 @@ final class Comment
         public readonly ?string $createdAt,
         /** @var list<Comment> */
         public readonly array $replies,
+        /** Moved from another platform with a day and no time: show the date only (1.12.0). */
+        public readonly bool $dateOnly = false,
     ) {
     }
 
@@ -53,6 +55,7 @@ final class Comment
             editedAt: Decode::nullableStr($data, 'editedAt'),
             createdAt: Decode::nullableStr($data, 'createdAt'),
             replies: \array_map(self::fromArray(...), Decode::rows($data, 'replies')),
+            dateOnly: Decode::bool($data, 'dateOnly'),
         );
     }
 }

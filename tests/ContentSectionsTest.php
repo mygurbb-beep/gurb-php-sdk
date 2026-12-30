@@ -73,6 +73,27 @@ final class ContentSectionsTest extends TestCase
     }
 
     #[Test]
+    public function group_categories_are_read_in_order_and_a_group_can_leave_one(): void
+    {
+        $client = $this->clientReturning([
+            ['id' => 'c1', 'name' => 'النوادي', 'description' => null, 'sortOrder' => 0, 'groupCount' => 2],
+            ['id' => 'c2', 'name' => 'اللجان', 'description' => 'وصف', 'sortOrder' => 1, 'groupCount' => 0],
+        ], $http);
+
+        $categories = $client->groups->categories();
+        self::assertSame('https://x.test/api/sdk/groups/categories', $http->lastCall()->url);
+        self::assertSame(['c1', 'c2'], \array_map(static fn ($c) => $c->id, $categories));
+        self::assertNull($categories[0]->description);
+        self::assertSame(0, $categories[1]->groupCount, 'an empty category is listed');
+
+        // null must reach the wire: dropped, the update would be empty and answer 400.
+        $row = ['id' => 'g1', 'name' => 'ن', 'memberCount' => 1, 'createdAt' => 'x', 'categoryId' => null];
+        $client = $this->clientReturning($row, $http);
+        self::assertNull($client->groups->update('g1', ['categoryId' => null])->categoryId);
+        self::assertSame('{"categoryId":null}', $http->lastCall()->body);
+    }
+
+    #[Test]
     public function a_private_group_is_returned_rather_than_filtered_away(): void
     {
         // An SDK caller acts FOR the community, so its own private groups are

@@ -22,7 +22,11 @@ final class Member
         public readonly string $memberId,
         public readonly string $displayName,
         public readonly ?string $avatarUrl,
-        /** 'ADMIN' | 'MODERATOR' | 'MEMBER'. Read-only through this SDK. */
+        /**
+         * 'COMMUNITY_ADMIN' | 'DEPUTY_ADMIN' | 'MODERATOR' | 'MEMBER', or
+         * 'SUPER_ADMIN' for platform staff. An admin reads as COMMUNITY_ADMIN,
+         * never 'ADMIN'. Change it with `members->setRole()`.
+         */
         public readonly string $role,
         public readonly string $joinedAt,
     ) {

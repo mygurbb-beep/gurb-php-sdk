@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Gurb\Tests;
 
+use Gurb\Permission;
 use Gurb\Permissions;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -21,8 +22,8 @@ final class PermissionsTest extends TestCase
     public function it_carries_every_permission_the_platform_defines(): void
     {
         self::assertCount(Permissions::total(), Permissions::all());
-        self::assertSame(48, Permissions::total());
-        self::assertCount(26, Permissions::categories());
+        self::assertSame(64, Permissions::total());
+        self::assertCount(32, Permissions::categories());
     }
 
     /**
@@ -61,6 +62,45 @@ final class PermissionsTest extends TestCase
         }
     }
 
+    // ─── Permission:: constants ──────────────────────────────────────────────
+
+    /** Until 1.12.0 it held names like CREATE_POST, which the server answers with 400. */
+    #[Test]
+    public function known_permissions_is_exactly_the_catalogue(): void
+    {
+        self::assertSame(\array_column(Permissions::all(), 'id'), Permission::KNOWN_PERMISSIONS);
+    }
+
+    #[Test]
+    public function every_constant_is_an_id_the_catalogue_defines(): void
+    {
+        $constants = (new \ReflectionClass(Permission::class))->getConstants();
+        unset($constants['KNOWN_PERMISSIONS']);
+
+        self::assertSame([], \array_diff($constants, Permission::KNOWN_PERMISSIONS));
+        self::assertSame([], \array_diff(Permission::KNOWN_PERMISSIONS, $constants));
+    }
+
+    /** Old code keeps loading, and an old name never means more than it said. */
+    #[Test]
+    public function an_old_name_is_kept_only_where_one_id_means_the_same(): void
+    {
+        $old = [];
+        foreach ((new \ReflectionClass(Permission::class))->getReflectionConstants() as $constant) {
+            if (\str_contains((string) $constant->getDocComment(), '@deprecated')) {
+                $old[$constant->getName()] = $constant->getValue();
+            }
+        }
+
+        self::assertSame([
+            'CREATE_POST' => 'posts:create',
+            'CREATE_EVENT' => 'calendar:create',
+            'CREATE_BLOG' => 'blogs:create',
+            'CREATE_ALBUM' => 'albums:create',
+            'MANAGE_API_KEYS' => 'api_keys:manage',
+        ], $old);
+    }
+
     #[Test]
     public function labels_answer_arabic_by_default_and_english_on_request(): void
     {
@@ -97,7 +137,7 @@ final class PermissionsTest extends TestCase
         $mod = Permissions::effectiveFor('MODERATOR');
 
         // Once `manage` is expanded, the admin is genuinely broader — even
-        // though the STORED lists say the opposite (29 against 33). That raw
+        // though the STORED lists say the opposite (45 against 47). That raw
         // comparison is pinned in the TypeScript suite, which reads the stored
         // arrays directly; here the expansion is what is under test.
         self::assertGreaterThan(\count($mod), \count($admin));
@@ -126,6 +166,26 @@ final class PermissionsTest extends TestCase
     public function the_admin_gains_create_permissions_it_was_never_granted_directly(): void
     {
         self::assertContains('posts:create', Permissions::effectiveFor('COMMUNITY_ADMIN'));
+    }
+
+    /** A gift of a paid package stays with the admins: the server answers a moderator 403. */
+    #[Test]
+    public function manage_covers_create_moderate_and_edit_only(): void
+    {
+        self::assertTrue(Permissions::impliedBy(['projects:manage'], 'projects:edit'));
+        self::assertFalse(Permissions::impliedBy(['membership_packages:manage'], 'membership_packages:grant_free'));
+
+        self::assertContains('membership_packages:manage', Permissions::effectiveFor('MODERATOR'));
+        self::assertNotContains('membership_packages:grant_free', Permissions::effectiveFor('MODERATOR'));
+        self::assertContains('membership_packages:grant_free', Permissions::effectiveFor('COMMUNITY_ADMIN'));
+    }
+
+    /** The deputy differs from the admin by RANK, not by permission. */
+    #[Test]
+    public function the_deputy_holds_exactly_what_the_admin_holds(): void
+    {
+        self::assertNotEmpty(Permissions::effectiveFor('DEPUTY_ADMIN'));
+        self::assertSame(Permissions::effectiveFor('COMMUNITY_ADMIN'), Permissions::effectiveFor('DEPUTY_ADMIN'));
     }
 
     /** Not a bug and not a gap — every capability is granted individually. */
@@ -168,7 +228,7 @@ final class PermissionsTest extends TestCase
         $view = Permissions::forRole('MODERATOR');
         $first = Permissions::categories()[0];
 
-        self::assertCount(26, $view);
+        self::assertCount(32, $view);
         self::assertSame($first['nameArabic'], $view[0]['label']);
         self::assertSame($first['name'], Permissions::forRole('MODERATOR', 'en')[0]['label']);
     }

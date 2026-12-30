@@ -228,27 +228,41 @@ $c->same('mem_2', $perms->memberId, 'permissions memberId');
 $c->same('MODERATOR', $perms->role, 'permissions role');
 $c->same([], $perms->granted, 'no individual grants yet');
 $c->same([], $perms->revoked, 'no individual revokes yet');
-$c->true($perms->can(Permission::CREATE_POST), 'effective carries the role grant');
+$c->true($perms->can(Permission::POSTS_CREATE), 'effective carries the role grant');
 
 $updated = $gurb->members->updatePermissions(
     'mem_2',
-    grant: [Permission::EDIT_ANY_EVENT],
-    revoke: [Permission::CREATE_POST],
+    grant: [Permission::DASHBOARD_VIEW],
+    revoke: [Permission::POSTS_CREATE],
 );
 $wire(
     $c,
     $rec,
     'PATCH',
     "{$base}/api/sdk/members/mem_2/permissions",
-    ['grant' => ['EDIT_ANY_EVENT'], 'revoke' => ['CREATE_POST']],
+    ['grant' => ['dashboard:view'], 'revoke' => ['posts:create']],
     200,
     $COMMUNITY_KEY,
     'PATCH sdk/members/{id}/permissions',
 );
-$c->same(['EDIT_ANY_EVENT'], $updated->granted, 'granted echoed back');
-$c->same(['CREATE_POST'], $updated->revoked, 'revoked echoed back');
-$c->true($updated->can(Permission::EDIT_ANY_EVENT), 'grant is effective');
-$c->true(!$updated->can(Permission::CREATE_POST), 'revoke beats the role');
+$c->same([], $updated->granted, 'granting what the role already gives is not an individual grant');
+$c->same(['posts:create'], $updated->revoked, 'revoked echoed back');
+$c->true($updated->can(Permission::DASHBOARD_VIEW), 'grant is effective');
+$c->true(!$updated->can(Permission::POSTS_CREATE), 'revoke beats the role');
+
+$granted = $gurb->members->updatePermissions('mem_3', grant: [Permission::AI_ASSISTANT_USE]);
+$wire(
+    $c,
+    $rec,
+    'PATCH',
+    "{$base}/api/sdk/members/mem_3/permissions",
+    ['grant' => ['ai_assistant:use'], 'revoke' => []],
+    200,
+    $COMMUNITY_KEY,
+    'PATCH sdk/members/{id}/permissions (member)',
+);
+$c->same(['ai_assistant:use'], $granted->granted, 'granted echoed back');
+$c->true($granted->can(Permission::AI_ASSISTANT_USE), 'a member gets the one permission');
 
 $gurb->members->remove('mem_3');
 $wire($c, $rec, 'DELETE', "{$base}/api/sdk/members/mem_3", null, 200, $COMMUNITY_KEY, 'DELETE sdk/members/{id}');
@@ -600,7 +614,7 @@ $guard = static function (Checks $c, callable $fn, string $needle, string $label
 };
 
 $before = \count($rec->calls);
-$guard($c, static fn () => $gurb->members->updatePermissions('mem_1', ['CREATE_POST'], ['CREATE_POST']), 'grant and revoke the same permission', 'grant/revoke conflict');
+$guard($c, static fn () => $gurb->members->updatePermissions('mem_1', ['posts:create'], ['posts:create']), 'grant and revoke the same permission', 'grant/revoke conflict');
 $guard($c, static fn () => $gurb->members->updatePermissions('mem_1'), 'at least one permission', 'empty change set');
 $guard($c, static fn () => $gurb->members->bulkUpsert([]), 'at least one member', 'empty bulk');
 $guard($c, static fn () => $gurb->members->bulkUpsert(\array_map(
