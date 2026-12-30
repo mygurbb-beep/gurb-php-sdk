@@ -71,26 +71,53 @@ final class PermissionsTest extends TestCase
         self::assertSame(\array_column(Permissions::all(), 'id'), Permission::KNOWN_PERMISSIONS);
     }
 
-    #[Test]
-    public function every_constant_is_an_id_the_catalogue_defines(): void
+    /** @return array{current: array<string, string>, old: array<string, string>} */
+    private static function constants(): array
     {
-        $constants = (new \ReflectionClass(Permission::class))->getConstants();
-        unset($constants['KNOWN_PERMISSIONS']);
+        $out = ['current' => [], 'old' => []];
+        foreach ((new \ReflectionClass(Permission::class))->getReflectionConstants() as $constant) {
+            if ($constant->getName() === 'KNOWN_PERMISSIONS') {
+                continue;
+            }
+            $deprecated = \str_contains((string) $constant->getDocComment(), '@deprecated');
+            $out[$deprecated ? 'old' : 'current'][$constant->getName()] = $constant->getValue();
+        }
 
-        self::assertSame([], \array_diff($constants, Permission::KNOWN_PERMISSIONS));
-        self::assertSame([], \array_diff(Permission::KNOWN_PERMISSIONS, $constants));
+        return $out;
     }
 
-    /** Old code keeps loading, and an old name never means more than it said. */
     #[Test]
-    public function an_old_name_is_kept_only_where_one_id_means_the_same(): void
+    public function every_current_constant_is_an_id_the_catalogue_defines(): void
     {
-        $old = [];
-        foreach ((new \ReflectionClass(Permission::class))->getReflectionConstants() as $constant) {
-            if (\str_contains((string) $constant->getDocComment(), '@deprecated')) {
-                $old[$constant->getName()] = $constant->getValue();
-            }
-        }
+        self::assertSame(Permission::KNOWN_PERMISSIONS, \array_values(self::constants()['current']));
+    }
+
+    /** Every name 1.11 published still loads, so an update never stops a partner's code. */
+    #[Test]
+    public function every_name_of_1_11_still_exists(): void
+    {
+        $published = [
+            'CREATE_POST', 'EDIT_ANY_POST', 'DELETE_ANY_POST',
+            'CREATE_EVENT', 'EDIT_ANY_EVENT', 'DELETE_ANY_EVENT',
+            'CREATE_BLOG', 'EDIT_ANY_BLOG', 'DELETE_ANY_BLOG',
+            'CREATE_ALBUM', 'EDIT_ANY_ALBUM', 'DELETE_ANY_ALBUM',
+            'UPLOAD_MEDIA', 'INVITE_MEMBERS', 'REMOVE_MEMBERS', 'APPROVE_JOIN_REQUESTS',
+            'ASSIGN_ROLES', 'MANAGE_PERMISSIONS', 'MODERATE_CONTENT', 'RESTRICT_MEMBERS',
+            'VIEW_REPORTS', 'EDIT_COMMUNITY_SETTINGS', 'MANAGE_API_KEYS', 'VIEW_ANALYTICS',
+        ];
+
+        self::assertEqualsCanonicalizing($published, \array_keys(self::constants()['old']));
+    }
+
+    /** An old name carries a real id only where that id means the same, and never a wider one. */
+    #[Test]
+    public function an_old_name_never_grants_more_than_it_said(): void
+    {
+        $old = self::constants()['old'];
+        $unchanged = \array_filter($old, static fn (string $value, string $name): bool => $value === $name, \ARRAY_FILTER_USE_BOTH);
+
+        self::assertCount(19, $unchanged);
+        self::assertSame([], \array_intersect($unchanged, Permission::KNOWN_PERMISSIONS));
 
         self::assertSame([
             'CREATE_POST' => 'posts:create',
@@ -98,7 +125,7 @@ final class PermissionsTest extends TestCase
             'CREATE_BLOG' => 'blogs:create',
             'CREATE_ALBUM' => 'albums:create',
             'MANAGE_API_KEYS' => 'api_keys:manage',
-        ], $old);
+        ], \array_diff_key($old, $unchanged));
     }
 
     #[Test]

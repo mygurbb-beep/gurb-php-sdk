@@ -164,7 +164,6 @@ final class Permission
     //
     // The server never knew the old values ('CREATE_POST', …) and answered 400.
     // These five have one exact id, so the constant stays and now carries it.
-    // The other nineteen had no exact id and are gone: CHANGELOG, 1.12.0.
 
     /** @deprecated since 1.12.0, use POSTS_CREATE. */
     public const CREATE_POST = self::POSTS_CREATE;
@@ -176,6 +175,49 @@ final class Permission
     public const CREATE_ALBUM = self::ALBUMS_CREATE;
     /** @deprecated since 1.12.0, use API_KEYS_MANAGE. */
     public const MANAGE_API_KEYS = self::API_KEYS_MANAGE;
+
+    // These nineteen have no exact id. They keep the old value so that code using
+    // them still loads: a grant answers 400 and can() is false, as before 1.12.0.
+    // Never point one at a wider id, that would grant more than the name says.
+
+    /** @deprecated since 1.12.0, the server does not know it: POSTS_MODERATE is wider: it edits, deletes and hides. */
+    public const EDIT_ANY_POST = 'EDIT_ANY_POST';
+    /** @deprecated since 1.12.0, the server does not know it: POSTS_MODERATE is wider: it edits, deletes and hides. */
+    public const DELETE_ANY_POST = 'DELETE_ANY_POST';
+    /** @deprecated since 1.12.0, the server does not know it: CALENDAR_MODERATE is wider: it edits, deletes and hides. */
+    public const EDIT_ANY_EVENT = 'EDIT_ANY_EVENT';
+    /** @deprecated since 1.12.0, the server does not know it: CALENDAR_MODERATE is wider: it edits, deletes and hides. */
+    public const DELETE_ANY_EVENT = 'DELETE_ANY_EVENT';
+    /** @deprecated since 1.12.0, the server does not know it: BLOGS_MODERATE is wider: it edits, deletes, hides and manages the sections. */
+    public const EDIT_ANY_BLOG = 'EDIT_ANY_BLOG';
+    /** @deprecated since 1.12.0, the server does not know it: BLOGS_MODERATE is wider: it edits, deletes, hides and manages the sections. */
+    public const DELETE_ANY_BLOG = 'DELETE_ANY_BLOG';
+    /** @deprecated since 1.12.0, the server does not know it: ALBUMS_MODERATE is wider: it edits, deletes and hides. */
+    public const EDIT_ANY_ALBUM = 'EDIT_ANY_ALBUM';
+    /** @deprecated since 1.12.0, the server does not know it: ALBUMS_MODERATE is wider: it edits, deletes and hides. */
+    public const DELETE_ANY_ALBUM = 'DELETE_ANY_ALBUM';
+    /** @deprecated since 1.12.0, the server does not know it: nothing replaces it. */
+    public const UPLOAD_MEDIA = 'UPLOAD_MEDIA';
+    /** @deprecated since 1.12.0, the server does not know it: USERS_MODERATE is wider: it holds all of member management. */
+    public const INVITE_MEMBERS = 'INVITE_MEMBERS';
+    /** @deprecated since 1.12.0, the server does not know it: USERS_MODERATE is wider: it holds all of member management. */
+    public const REMOVE_MEMBERS = 'REMOVE_MEMBERS';
+    /** @deprecated since 1.12.0, the server does not know it: USERS_MODERATE is wider: it holds all of member management. */
+    public const APPROVE_JOIN_REQUESTS = 'APPROVE_JOIN_REQUESTS';
+    /** @deprecated since 1.12.0, the server does not know it: part of USERS_MANAGE, which cannot be granted. */
+    public const ASSIGN_ROLES = 'ASSIGN_ROLES';
+    /** @deprecated since 1.12.0, the server does not know it: part of USERS_MANAGE, which cannot be granted. */
+    public const MANAGE_PERMISSIONS = 'MANAGE_PERMISSIONS';
+    /** @deprecated since 1.12.0, the server does not know it: one per section: POSTS_MODERATE, CALENDAR_MODERATE, … */
+    public const MODERATE_CONTENT = 'MODERATE_CONTENT';
+    /** @deprecated since 1.12.0, the server does not know it: USERS_MODERATE is wider: it holds all of member management. */
+    public const RESTRICT_MEMBERS = 'RESTRICT_MEMBERS';
+    /** @deprecated since 1.12.0, the server does not know it: USERS_MODERATE is wider: it holds all of member management. */
+    public const VIEW_REPORTS = 'VIEW_REPORTS';
+    /** @deprecated since 1.12.0, the server does not know it: SETTINGS_MANAGE is wider. */
+    public const EDIT_COMMUNITY_SETTINGS = 'EDIT_COMMUNITY_SETTINGS';
+    /** @deprecated since 1.12.0, the server does not know it: DASHBOARD_VIEW is wider: it also shows pending decisions and the subscription. */
+    public const VIEW_ANALYTICS = 'VIEW_ANALYTICS';
 
     /**
      * Every id in the catalogue this release ships, in the platform's order.

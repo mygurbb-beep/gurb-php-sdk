@@ -70,8 +70,9 @@ it: `Permission::POSTS_CREATE` is `posts:create`.
 
 - Five old constants had one exact id. They stay, marked `@deprecated`, and now carry that id, so a grant that
   used to fail can now succeed: `CREATE_POST`, `CREATE_EVENT`, `CREATE_BLOG`, `CREATE_ALBUM`, `MANAGE_API_KEYS`.
-- **The other nineteen are removed.** Code that uses one stops with `Undefined constant` when that line runs.
-  They are not pointed at a wider permission on purpose.
+- The other nineteen have no exact id. They stay, marked `@deprecated`, with their old value, so existing code
+  loads and gets the same 400 as before. They are not pointed at a wider permission on purpose.
+- `Permission::KNOWN_PERMISSIONS` holds the 64 ids only, none of the old names.
 - An old name written as a string (`'CREATE_POST'`) still gets the 400.
 
 | Old name | Now |

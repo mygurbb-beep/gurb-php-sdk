@@ -332,7 +332,8 @@ $wire(
 );
 
 $url = $gurb->buildEmbedUrl('demo', EmbedSection::Tweets, $session->token);
-$c->same("{$base}/embed/demo/tweets#t={$session->token}", $url, 'iframe URL shape');
+// The web app has one /embed page and reads both values from the fragment.
+$c->same("{$base}/embed#token={$session->token}&section=tweets", $url, 'iframe URL shape');
 $c->true(!\str_contains(\explode('#', $url)[0], $session->token), 'the token is in the fragment, not the query string');
 
 // The framed page must actually exist at that path, and must never see the token.
